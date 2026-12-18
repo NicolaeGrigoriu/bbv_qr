@@ -87,7 +87,9 @@ fn print_link(console: &mut Console, link: &str, hours: i64) {
     console.info(format!(
         "Send them this one-time link to set their password (valid for {hours} hours):"
     ));
+    console.new_line();
     console.line(link);
+    console.new_line();
 }
 
 fn clap_hours() -> laravel::console::clap::builder::RangedI64ValueParser<i64> {
