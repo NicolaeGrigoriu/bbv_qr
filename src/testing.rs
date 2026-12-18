@@ -23,6 +23,8 @@ pub fn configure() -> ApplicationBuilder {
             ("SEARCH_ENGINE", "database"),
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
+            ("TELEGRAM_BOT_TOKEN", "test-token"),
+            ("TELEGRAM_BOT_USERNAME", "TestBot"),
             ("WORKFLOW_STORE", "memory"),
         ])
         .refresh_database()

@@ -39,6 +39,18 @@ services:
             migrate:
                 condition: service_completed_successfully
 
+    # Optional: start with `--profile telegram` once TELEGRAM_BOT_TOKEN is set in .env.production.
+    # Only one process may poll a bot token, so don't run this while the dev bot is running.
+    telegram:
+        <<: *app
+        command: ['telegram:poll']
+        profiles: ['telegram']
+        healthcheck:
+            disable: true
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+
     pgsql:
         image: postgres:18-alpine
         environment:

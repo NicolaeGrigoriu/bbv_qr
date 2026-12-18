@@ -32,6 +32,24 @@ services:
             pgsql:
                 condition: service_healthy
 
+    telegram:
+        image: bbv_qr-dev
+        command: ['npm', 'run', 'dev:telegram']
+        working_dir: /workspace
+        environment:
+            DB_CONNECTION: postgres
+            DATABASE_URL: postgres://${PGSQL_USER:-bbv}:${PGSQL_PASSWORD:-secret}@pgsql:5432/${PGSQL_DATABASE:-bbv_qr}
+            APP_URL: http://localhost:${FORWARD_APP_PORT:-8000}
+        volumes:
+            - .:/workspace
+            - cargo-home:/cargo
+        restart: unless-stopped
+        depends_on:
+            app:
+                condition: service_started
+            pgsql:
+                condition: service_healthy
+
     pgsql:
         image: postgres:18-alpine
         environment:

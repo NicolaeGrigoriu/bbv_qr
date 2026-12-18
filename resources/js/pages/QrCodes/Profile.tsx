@@ -25,6 +25,8 @@ export default function Profile({ qrCodes }: { qrCodes: QrCode[] }) {
                 </Link>
             </div>
 
+            <TelegramPanel connected={user?.telegram_chat_id != null} />
+
             <h2 className="mt-10 mb-4 text-lg font-semibold">Your QR codes</h2>
 
             {qrCodes.length === 0 ? (
@@ -130,5 +132,37 @@ function QrCodeCard({ qrCode }: { qrCode: QrCode }) {
                 </button>
             </div>
         </li>
+    );
+}
+
+function TelegramPanel({ connected }: { connected: boolean }) {
+    return (
+        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white px-5 py-4">
+            <div>
+                <h2 className="font-semibold">Telegram bot</h2>
+                <p className="text-sm text-stone-500">
+                    {connected
+                        ? 'Connected. Send a link to the bot to get a QR code.'
+                        : 'Create QR codes by sending links to the bot in Telegram.'}
+                </p>
+            </div>
+            {connected ? (
+                <button
+                    type="button"
+                    onClick={() => router.delete('/telegram/link', { preserveScroll: true })}
+                    className="rounded-md border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-100"
+                >
+                    Disconnect
+                </button>
+            ) : (
+                <button
+                    type="button"
+                    onClick={() => router.post('/telegram/link')}
+                    className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500"
+                >
+                    Connect Telegram
+                </button>
+            )}
+        </section>
     );
 }
