@@ -13,6 +13,8 @@ pub struct NewQrCode {
     pub url: String,
     #[validate(max_length(100))]
     pub label: Option<String>,
+    #[serde(default)]
+    pub is_public: bool,
 }
 
 pub async fn create() -> Page {

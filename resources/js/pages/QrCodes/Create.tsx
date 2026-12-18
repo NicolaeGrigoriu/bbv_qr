@@ -4,11 +4,11 @@ import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/AppLayout';
 
 export default function Create() {
-    const form = useForm({ url: '', label: '' });
+    const form = useForm({ url: '', label: '', is_public: false });
 
     function submit(event: FormEvent) {
         event.preventDefault();
-        form.transform((data) => ({ url: data.url.trim(), label: data.label.trim() }));
+        form.transform((data) => ({ ...data, url: data.url.trim(), label: data.label.trim() }));
         form.post('/qr-codes');
     }
 
@@ -51,6 +51,20 @@ export default function Create() {
                         className="mt-1 block w-full rounded-md border border-stone-300 px-3 py-2 focus:border-stone-900 focus:outline-none"
                     />
                     {form.errors.label && <span className="mt-1 block text-sm text-red-600">{form.errors.label}</span>}
+                </label>
+
+                <label className="flex items-start gap-2">
+                    <input
+                        type="checkbox"
+                        name="is_public"
+                        checked={form.data.is_public}
+                        onChange={(event) => form.setData('is_public', event.target.checked)}
+                        className="mt-1"
+                    />
+                    <span className="text-sm">
+                        <span className="font-medium">Public</span>
+                        <span className="block text-stone-500">Anyone with the image link can see this QR code.</span>
+                    </span>
                 </label>
 
                 <div className="flex justify-end gap-3">

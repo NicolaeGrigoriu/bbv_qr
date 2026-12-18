@@ -10,6 +10,8 @@ pub struct QrCode {
     pub user_id: u64,
     pub url: String,
     pub label: Option<String>,
+    #[default]
+    pub is_public: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -29,10 +31,18 @@ impl QrCode {
 
 pub struct QrCodePolicy;
 
-// Other users' QR codes answer 404 so their existence isn't revealed...
+// Codes the user may not see answer 404 so their existence isn't revealed...
 #[policy]
 impl QrCodePolicy {
-    pub fn view(user: &User, qr_code: &QrCode) -> Access {
+    pub fn view(user: Option<&User>, qr_code: &QrCode) -> Access {
+        match user {
+            _ if qr_code.is_public => Access::allow(),
+            Some(user) => owner_only(user, qr_code),
+            None => Access::deny_as_not_found(),
+        }
+    }
+
+    pub fn update(user: &User, qr_code: &QrCode) -> Access {
         owner_only(user, qr_code)
     }
 

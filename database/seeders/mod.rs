@@ -12,7 +12,12 @@ pub async fn database() -> laravel::Result<()> {
     })
     .await?;
 
-    QrCode::factory().count(3).for_(QrCode::user, &user).create().await?;
+    QrCode::factory().count(2).for_(QrCode::user, &user).create().await?;
+    create!(QrCode::factory() {
+        user: &user,
+        is_public: true,
+    })
+    .await?;
 
     Ok(())
 }

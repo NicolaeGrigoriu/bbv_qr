@@ -186,3 +186,124 @@ fn decode(png: &[u8]) -> String {
 
     grids[0].decode().expect("a readable QR code").1
 }
+
+#[laravel::test]
+async fn new_qr_codes_are_private_unless_marked_public(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post("/qr-codes")
+        .acting_as(&user)
+        .json(json!({ "url": "https://private.example" }))
+        .await
+        .assert_redirect_to("/profile");
+    app.post("/qr-codes")
+        .acting_as(&user)
+        .json(json!({ "url": "https://public.example", "is_public": true }))
+        .await
+        .assert_redirect_to("/profile");
+
+    app.assert_database_has(
+        "qr_codes",
+        json!({ "url": "https://private.example", "is_public": false }),
+    )
+    .await;
+    app.assert_database_has(
+        "qr_codes",
+        json!({ "url": "https://public.example", "is_public": true }),
+    )
+    .await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_profile_shows_each_codes_visibility(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    create!(QrCode::factory() { user: &user, is_public: true }).await?;
+
+    app.get("/profile")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("qrCodes.0.is_public", true);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn owners_toggle_visibility(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let qr_code = create!(QrCode::factory() { user: &user }).await?;
+    let path = format!("/qr-codes/{}/visibility", qr_code.id);
+
+    app.put(&path)
+        .acting_as(&user)
+        .json(json!({ "is_public": true }))
+        .await
+        .assert_redirect_to("/profile");
+    app.assert_database_has("qr_codes", json!({ "id": qr_code.id, "is_public": true }))
+        .await;
+
+    app.put(&path)
+        .acting_as(&user)
+        .json(json!({ "is_public": false }))
+        .await
+        .assert_redirect_to("/profile");
+    app.assert_database_has("qr_codes", json!({ "id": qr_code.id, "is_public": false }))
+        .await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn only_the_owner_can_toggle_visibility(app: Application) -> laravel::Result<()> {
+    let stranger = User::factory().create().await?;
+    let qr_code = QrCode::factory().create().await?;
+    let path = format!("/qr-codes/{}/visibility", qr_code.id);
+
+    app.put(&path)
+        .acting_as(&stranger)
+        .json(json!({ "is_public": true }))
+        .await
+        .assert_not_found();
+    app.put(&path)
+        .form([("is_public", "true")])
+        .await
+        .assert_redirect_to("/login");
+
+    app.assert_database_has("qr_codes", json!({ "id": qr_code.id, "is_public": false }))
+        .await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn guests_see_public_images_only(app: Application) -> laravel::Result<()> {
+    let public = create!(QrCode::factory() { url: "https://public.example/menu", is_public: true }).await?;
+    let private = QrCode::factory().create().await?;
+
+    let response = app.get(format!("/qr-codes/{}/image", public.id)).await;
+    response
+        .assert_ok()
+        .assert_header("content-type", "image/png")
+        .assert_header_contains("cache-control", "public");
+    assert_eq!(decode(response.bytes()), "https://public.example/menu");
+
+    app.get(format!("/qr-codes/{}/image", private.id))
+        .await
+        .assert_not_found();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn downloads_stay_owner_only_even_when_public(app: Application) -> laravel::Result<()> {
+    let stranger = User::factory().create().await?;
+    let qr_code = create!(QrCode::factory() { is_public: true }).await?;
+    let path = format!("/qr-codes/{}/download", qr_code.id);
+
+    app.get(&path).await.assert_redirect_to("/login");
+    app.get(&path).acting_as(&stranger).await.assert_not_found();
+
+    Ok(())
+}
