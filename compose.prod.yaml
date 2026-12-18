@@ -1,0 +1,58 @@
+# Production stack:  docker compose --env-file .env.production -f compose.prod.yaml up -d --build
+# Requires .env.production (APP_KEY, APP_URL, PGSQL_PASSWORD, ...).
+name: bbv_qr_prod
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/prod/Dockerfile
+  image: bbv_qr:latest
+  env_file: .env.production
+  environment:
+    DB_CONNECTION: postgres
+    DATABASE_URL: postgres://${PGSQL_USER:-bbv}:${PGSQL_PASSWORD:?set PGSQL_PASSWORD}@pgsql:5432/${PGSQL_DATABASE:-bbv_qr}
+  restart: unless-stopped
+
+services:
+  migrate:
+    <<: *app
+    command: ["migrate", "--force"]
+    restart: "no"
+    depends_on:
+      pgsql:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    ports:
+      - "${FORWARD_APP_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  queue:
+    <<: *app
+    command: ["queue:work"]
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  pgsql:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${PGSQL_USER:-bbv}
+      POSTGRES_PASSWORD: ${PGSQL_PASSWORD:?set PGSQL_PASSWORD}
+      POSTGRES_DB: ${PGSQL_DATABASE:-bbv_qr}
+    volumes:
+      - pgsql-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgsql-data:

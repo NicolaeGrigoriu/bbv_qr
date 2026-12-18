@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "bbv_qr (docker)",
+      "Group": "Servers",
+      "Host": "pgsql",
+      "Port": 5432,
+      "MaintenanceDB": "bbv_qr",
+      "Username": "bbv",
+      "SSLMode": "prefer"
+    }
+  }
+}

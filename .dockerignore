@@ -1,0 +1,12 @@
+.git
+target
+node_modules
+public/build
+public/hot
+bootstrap/ssr
+storage/logs/*
+.env
+.env.*
+!.env.example
+compose*.yaml
+docker/dev
