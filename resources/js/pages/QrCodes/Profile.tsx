@@ -16,6 +16,12 @@ export default function Profile({ qrCodes }: { qrCodes: QrCode[] }) {
                 <div>
                     <h1 className="text-2xl font-semibold">{user?.name}</h1>
                     <p className="text-sm text-stone-500">{user?.email}</p>
+                    <Link
+                        href="/account/password"
+                        className="mt-1 inline-block text-sm text-stone-600 underline-offset-2 hover:underline"
+                    >
+                        Change password
+                    </Link>
                 </div>
                 <Link
                     href="/qr-codes/create"

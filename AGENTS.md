@@ -5,7 +5,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 ## Project Layout
 
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
-- `src/accounts/` — **Accounts domain**: `User` model + factory, login/logout handlers (`sessions.rs`), the `user:create` command, and its `routes()`. There is no public registration.
+- `src/accounts/` — **Accounts domain**: `User` model + factory, login/logout (`sessions.rs`), one-time password-setup links (`invitation.rs` model, `invitations.rs` handlers), the change-password page (`passwords.rs`), the `user:create` / `user:invite` commands (`commands.rs`, they print a link instead of asking for a password), and its `routes()`. There is no public registration.
 - `src/qr_codes/` — **QR code domain**: `QrCode` model + policy + factory, PNG rendering (`render.rs`), handlers in `handlers/` (profile, create/store/destroy, image, download), and its `routes()`.
 - `src/telegram/` — **Telegram bot domain**: Bot API client (`api.rs`, always `redact_url` because the token is in the URL path), update handling (`bot.rs`), the long-polling `telegram:poll` command (`poll.rs`), one-time link codes (`link_token.rs`), and the Connect/Disconnect handlers (`links.rs`). It depends on `accounts` and `qr_codes`; neither depends on it. Tests fake the API with `client::fake()`.
 - `src/routes/` — Route definitions (`web.rs` composes each domain's `routes()` and defines `home`, the page users land on after login; `api.rs`, `channels.rs`).
