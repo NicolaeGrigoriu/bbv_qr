@@ -2,7 +2,7 @@ use laravel::console::{Console, command};
 use laravel::model::create;
 use laravel::validation::Validate;
 
-use crate::models::User;
+use crate::accounts::User;
 
 #[derive(Validate)]
 struct NewUser {

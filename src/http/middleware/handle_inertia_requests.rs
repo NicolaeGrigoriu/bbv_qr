@@ -2,7 +2,7 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
-use crate::models::User;
+use crate::accounts::User;
 
 pub struct HandleInertiaRequests;
 

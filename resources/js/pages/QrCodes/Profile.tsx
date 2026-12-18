@@ -1,7 +1,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 
 import AppLayout from '@/layouts/AppLayout';
-import type { QrCode, SharedProps } from '@/types';
+import type { SharedProps } from '@/types/accounts';
+import type { QrCode } from '@/types/qr-codes';
 
 export default function Profile({ qrCodes }: { qrCodes: QrCode[] }) {
     const user = usePage<SharedProps>().props.auth.user;

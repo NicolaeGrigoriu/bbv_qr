@@ -4,8 +4,8 @@ use laravel::inertia::{self, Inertia, Page, props};
 use laravel::prelude::*;
 use laravel::rate_limit::Limit;
 
-use crate::http::handlers::profile;
-use crate::models::User;
+use crate::accounts::User;
+use crate::routes::web::home;
 
 #[laravel::input]
 #[validate(anyone)]
@@ -21,7 +21,7 @@ pub struct Login {
 
 #[laravel::auth::page(login)]
 pub async fn create() -> Page {
-    inertia::render("auth/Login", props! {})
+    inertia::render("Accounts/Login", props! {})
 }
 
 pub async fn store(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Redirect> {
@@ -30,7 +30,7 @@ pub async fn store(auth: Auth<User>, form: Valid<Login>) -> laravel::Result<Redi
         .throttle(Limit::per_minute(5))
         .await?;
 
-    Ok(Redirect::intended(profile::show, ()))
+    Ok(Redirect::intended(home, ()))
 }
 
 pub async fn destroy(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redirect> {

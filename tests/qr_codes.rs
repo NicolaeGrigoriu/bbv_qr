@@ -1,7 +1,8 @@
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
-use app::models::{QrCode, User};
+use app::accounts::User;
+use app::qr_codes::QrCode;
 
 #[laravel::test]
 async fn the_profile_lists_only_the_users_own_qr_codes(app: Application) -> laravel::Result<()> {
@@ -15,7 +16,7 @@ async fn the_profile_lists_only_the_users_own_qr_codes(app: Application) -> lara
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Profile")
+        .component("QrCodes/Profile")
         .has_count("qrCodes", 2)
         .equals("qrCodes.0.id", newer.id)
         .equals("qrCodes.1.id", older.id)

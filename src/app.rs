@@ -1,8 +1,8 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
+use crate::accounts::User;
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
-use crate::models::User;
 use crate::routes;
 
 laravel::db::migrations!(fn migrations = "database/migrations");

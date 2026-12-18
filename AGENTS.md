@@ -5,15 +5,15 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 ## Project Layout
 
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
-- `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
-- `src/http/handlers/` — Request handlers organized by resource.
-- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories.
+- `src/accounts/` — **Accounts domain**: `User` model + factory, login/logout handlers (`sessions.rs`), the `user:create` command, and its `routes()`. There is no public registration.
+- `src/qr_codes/` — **QR code domain**: `QrCode` model + policy + factory, PNG rendering (`render.rs`), handlers in `handlers/` (profile, create/store/destroy, image, download), and its `routes()`.
+- `src/routes/` — Route definitions (`web.rs` composes each domain's `routes()` and defines `home`, the page users land on after login; `api.rs`, `channels.rs`).
+- `src/http/middleware/` — Shared application middleware (including `HandleInertiaRequests`).
 - `src/config/` — Application configuration structs.
-- `src/console/` — Console commands.
+- `src/console/` — The schedule and app-wide console commands (domain commands live in their domain folder).
 - `src/events/` & `src/listeners/` — Application events and listeners.
-- `database/migrations/` — Database migrations.
-- `resources/js/pages/` — Inertia React page components.
+- `database/migrations/` — Database migrations for every domain (the `migrations!` macro doesn't scan subfolders).
+- `resources/js/pages/` — Inertia React page components, one folder per domain (`Accounts/`, `QrCodes/`); shared types in `resources/js/types/`.
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
 ## Commands
@@ -28,6 +28,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 
 ## Conventions
 
+- Organize code by domain, not by kind: a feature's model, policy, factory, handlers, commands and routes live in its domain folder (`src/<domain>/`), which overrides the skills' `src/models/` and `src/http/handlers/` locations. Dependencies point one way: `qr_codes` may use `accounts`, but `accounts` must never import another domain (redirect to `crate::routes::web::home` instead). Add a new domain as a new folder with its own `routes()` wired up in `src/routes/web.rs`.
 - Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
 - Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
 - Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.

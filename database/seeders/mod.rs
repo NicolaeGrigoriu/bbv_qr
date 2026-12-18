@@ -1,7 +1,8 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::{QrCode, User};
+use crate::accounts::User;
+use crate::qr_codes::QrCode;
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {

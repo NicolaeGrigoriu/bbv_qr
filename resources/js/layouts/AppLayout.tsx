@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import type { SharedProps } from '@/types';
+import type { SharedProps } from '@/types/accounts';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
     const page = usePage<SharedProps>();

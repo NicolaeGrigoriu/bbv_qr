@@ -1,6 +1,7 @@
 use laravel::prelude::*;
 
-use crate::models::{QrCode, QrCodePolicy, User};
+use crate::accounts::User;
+use crate::qr_codes::{QrCode, QrCodePolicy};
 
 pub async fn show(Authenticated(user): Authenticated<User>, qr_code: QrCode) -> laravel::Result<Response> {
     user.authorize(QrCodePolicy::view, &qr_code).await?;

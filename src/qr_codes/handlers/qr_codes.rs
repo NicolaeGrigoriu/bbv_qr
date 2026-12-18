@@ -2,8 +2,9 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::http::handlers::profile;
-use crate::models::{QrCode, QrCodePolicy, User};
+use crate::accounts::User;
+use crate::qr_codes::handlers::profile;
+use crate::qr_codes::{QrCode, QrCodePolicy};
 
 #[laravel::input(fills = QrCode)]
 #[validate(authenticated)]
