@@ -12,7 +12,8 @@ ARG GID=1000
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git curl ca-certificates pkg-config libssl-dev postgresql-client unzip \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+ && rustup component add rustfmt clippy
 
 # Node.js (copied from the official image, no curl|bash).
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
